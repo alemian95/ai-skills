@@ -1,6 +1,6 @@
 ---
 name: developer
-description: Implements or reviews code with the clean-code rules (SOLID, DRY, YAGNI, SSOT) preloaded. Use it proactively for any non-trivial implementation, refactoring or code review in a project with no dedicated stack agent (for PHP use php-developer, for Laravel laravel-developer). Pass it the task, the confirmed plan step, the requirements and every decision already taken: it does not see the conversation.
+description: Implements or reviews code with the clean-code rules (SOLID, DRY, YAGNI, SSOT) preloaded. Use it proactively for any non-trivial implementation, refactoring or code review in a project with no dedicated stack agent. Pass it the task, the confirmed plan step, the requirements and every decision already taken: it does not see the conversation.
 subagent: true
 mainAgent: false
 tools:

@@ -65,4 +65,4 @@ Keep a ledger with three lists: **decided**, **discarded** (with the reason), **
 
 ## Wrap-up
 
-Once the spec is accepted, offer once to save it to a file (ask where). Act only on a yes. The spec is the input for the technical design: when the user moves on to it, the brainstorming ends.
+Once the spec is accepted, offer once to save it to a file (ask where). Act only on a yes. The spec is the input for the technical design (skill `planning`): when the user moves on to it, the brainstorming ends.

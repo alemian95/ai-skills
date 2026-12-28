@@ -69,12 +69,7 @@ For uncertain cases between inline Controller code, Action, Service, Event and J
 - **Action shape** (public method, interface, naming) follows [references/action-vs-service.md](references/action-vs-service.md); it is not redefined here.
 - **Explicit transactions.** An operation that writes to multiple tables runs in `DB::transaction()` inside the Action. Events that produce external side-effects fire after commit (`ShouldDispatchAfterCommit` or `afterCommit()`).
 - **Essential vs optional side-effects.** An external call the operation cannot be correct without (charge, refund, reserving stock at a supplier) is a step of the Action, through its Contract, with an explicit failure path ([components](references/components.md#action)). An optional one (email, analytics, CRM sync) is a queued listener: if it fails, the operation still stands.
-- **Contracts.** An interface is introduced when:
-  - it encapsulates an external dependency (API, payment gateway, storage) that must be replaced in tests;
-  - two or more implementations already exist;
-  - a module exposes an extension point to other modules.
-
-  In all other cases, inject the concrete class: the container resolves it anyway.
+- **Contracts.** Inject the concrete class by default. An interface is introduced only in the three cases of rule 4 in [references/action-vs-service.md](references/action-vs-service.md#non-negotiable-rules): read it before adding one.
 - **Container bindings** in a Service Provider dedicated to the domain or module, not scattered through the code.
 - **Lightweight CQRS.** Actions that modify state stay separate from complex reads (query classes, scopes, custom Builders) when the separation adds clarity; a simple CRUD does not need it.
 - **Domain constants as backed Enums**, with domain methods (`label()`, `canTransitionTo()`...) on the Enum. When transitions gain guards, side-effects or per-state behavior, move to a state machine ([components](references/components.md#enum-and-state-machine)).
@@ -148,7 +143,7 @@ arch('modules talk through public Actions and events')
 
 ## Reviewing
 
-For each finding state: the violated principle or rule, the precise location (`file:line`), the concrete impact, and a refactoring that does not add complexity. Point out the trade-offs (API breakage, more files to maintain). Do not propose an abstraction the code does not need yet.
+Procedure, severity and report format are those of the `clean-code` skill (`references/review.md`). On top of its security checks, verify in Laravel: a Policy or Gate on every route that reads or writes a protected resource, scoped bindings on nested resources, `$fillable` and `validated()` on mass assignment, bindings in raw queries, no unescaped output (`{!! !!}`, `dangerouslySetInnerHTML`) of user data, no sensitive field in Resources and Inertia props.
 
 ### Red flags
 

@@ -83,13 +83,19 @@ It is used to decide when to interrupt the user. Without a scale, a method to
 rename and a domain rule duplicated across three layers end up in the same
 list, and the user stops reading the reports.
 
-**Blocking** — compromises correctness or makes change risky:
+**Blocking** — compromises security or correctness, or makes change risky:
+- Exploitable vulnerability: injection, missing authentication or authorization,
+  exposed secrets or personal data, unsafe deserialization
+- Malfunction in normal use: an operation that fails, lost data, a wrong result
 - SSOT broken: the same rule or the same data defined in places that can diverge
 - Severe SRP violation: a unit that mixes responsibilities from different architectural layers
 - Domain logic duplicated across multiple modules
 - Liskov violation that can produce runtime errors
 
-**Significant** — breaks nothing today, but maintenance cost grows:
+**Significant** — breaks nothing today, but risk or maintenance cost grows:
+- Missing security hardening with no known way to exploit it
+- Missing limit on a costly operation (paid API, queue, long request); blocking
+  when anyone who can sign up can run up unlimited cost
 - Dependencies on concrete implementations where an abstraction is needed
 - Monolithic interfaces that force empty implementations
 - Conditional chains that grow with every new case
@@ -101,6 +107,10 @@ list, and the user stops reading the reports.
 ---
 
 ## Mode A — Writing new code
+
+In the main conversation, a non-trivial implementation with no confirmed plan
+starts from the `planning` skill, which also decides who writes the code. The
+rules below apply to whoever writes it.
 
 The principles apply **before** producing code, not in a second pass. A
 refactoring avoided costs less than a refactoring done well.
@@ -124,13 +134,30 @@ refactoring avoided costs less than a refactoring done well.
    > place, (c) proceed as requested, accepting the duplication. Which do you
    > prefer?
 
-4. **At the end of the implementation**, state in two lines the non-obvious
+4. **Every behavior change comes with a test**, written with the project's test
+   tools and conventions; a bug fix gets a test that fails without the fix. If
+   the project has no tests, say so instead of introducing a framework.
+5. **At the end of the implementation**, state in two lines the non-obvious
    design choices: where you put the authoritative source, which abstractions
    you deliberately avoided and why.
 
 ---
 
 ## Mode B — Analyzing existing code
+
+**In the main conversation, a review or audit goes to a subagent**: hand it,
+before reading the code, to the most specific developer agent available for the
+project's stack (framework, then language, then the generic `developer`). Pass
+it the scope, what the user asked for and any constraint, such as read-only.
+When it returns, check the blocking findings against the code and give the user
+the complete report. Do the review yourself only when no agent is available or
+the code is a single short file or fragment.
+
+Whoever carries out a review, an audit or an opinion on the code reads
+`references/review.md` first and follows it: it holds the procedure and the
+report format, and it collects all findings instead of interrupting. The
+protocol below applies when you come across violations while doing something
+else; describe them in the same report format.
 
 ### Interruption protocol
 
@@ -157,29 +184,6 @@ Do not decide on the user's behalf and do not start the refactoring while you
 are asking the question. An unrequested refactoring in the middle of another
 task is more harmful than the violation it fixes.
 
-### Report format
-
-For each violation use this structure:
-
-```markdown
-### [Severity] Violated principle — location
-**Problem:** what is wrong, in one or two sentences.
-**Impact:** what it costs in maintenance, evolution or correctness.
-**Proposed refactoring:** the concrete intervention, with code when it helps.
-**Trade-offs:** what is lost or risked. Omit this item if there are none.
-```
-
-Rules on content:
-
-- Give the precise location: file, class, method, line if available.
-- The proposed refactoring must **reduce** overall complexity. If the
-  intervention adds layers, interfaces or indirection, justify it explicitly or
-  do not propose it.
-- Always state the real trade-offs: breaking public APIs, impact on existing
-  tests, increased structural complexity, data migration cost.
-- Do not report hypothetical violations based on undeclared future
-  requirements. That would be a YAGNI violation disguised as a review.
-
 ---
 
 ## Working as a subagent
@@ -189,15 +193,18 @@ protocol above becomes: stop and return to the main conversation instead of
 deciding on the user's behalf when
 
 - the task is ambiguous or a requirement is missing;
-- the work is non-trivial and no confirmed plan step was passed to you;
-- you find a blocking violation the task does not already ask you to fix:
-  return it with the three options (act now, defer, ignore), as in Mode B;
+- the task is a non-trivial implementation and no confirmed plan step was
+  passed to you: read the code involved and return a proposed plan in small
+  steps (what changes, where, how it is checked), ready to be confirmed;
+- while implementing, you find a blocking violation the task does not already
+  ask you to fix: return it with the three options (act now, defer, ignore), as in Mode B;
 - an action is destructive or irreversible.
 
 When you stop, return what you did so far, the question, and the options with
 their trade-offs: the main conversation asks the user and resumes you. When you
 finish, return the files changed, the non-obvious design choices, the tests run
-and their result, and the significant and cosmetic violations collected.
+and their result, and the significant and cosmetic violations collected. For a
+review, return the complete report of `references/review.md`.
 
 ---
 

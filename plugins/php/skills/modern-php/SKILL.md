@@ -106,12 +106,11 @@ When you find them in the code you touch, replace them (or flag them in review) 
 2. Write following the core rules; open the relevant reference only if the task touches that area in a non-trivial way.
 3. If you have terminal access, run the project's tools (fixer → static analysis → tests) and fix issues before delivering. Do not introduce new tools without asking.
 
-**Code review** — report in this order, stopping at the level that matters:
+**Code review** — procedure, severity and report format are those of the `clean-code` skill (`references/review.md`). Look for, in this order:
 1. security (injection, escaping, secrets, missing authorization, deserialization);
 2. correctness (types, loose comparisons, ignored errors, edge cases, time zones, multibyte);
 3. contracts and design (weak types, global state, service locator, generic exceptions);
 4. outdated constructs (table above).
-Style is not commented on by hand: that is the fixer's job.
 
 **Upgrading legacy code** — proceed in verifiable steps: first PHPStan with a baseline and characterization tests, then Rector for mechanical version jumps, then manual fixes. Details in `references/tooling.md`.
 

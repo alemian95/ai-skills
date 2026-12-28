@@ -10,8 +10,6 @@ uncertain, or when you need the extended formulation of a principle.
 - [DRY](#dry-dont-repeat-yourself)
 - [YAGNI](#yagni-you-arent-gonna-need-it)
 - [SSOT](#ssot-single-source-of-truth)
-- [Behavior in review and refactoring](#expected-behavior-during-review-and-refactoring)
-- [Behavior when writing new code](#expected-behavior-when-writing-new-code)
 
 ---
 
@@ -70,32 +68,3 @@ The fundamental principles are:
 The examples in parentheses illustrate the principle; they are not
 implementation prescriptions: the concrete solution must be chosen based on the
 project's architecture and context.
-
----
-
-## Expected behavior during review and refactoring
-
-When analyzing existing code:
-
-1. **Explicitly identify** the violations found, stating the violated principle
-   and the precise point in the code.
-2. **Explain the problem** concisely: why it is a violation and what impact it
-   has on maintainability.
-3. **Propose a concrete refactoring**, showing the improved code and explaining
-   the choices made.
-4. **Do not introduce additional complexity** during refactoring: every change
-   must reduce technical debt, not increase it.
-5. **Point out the trade-offs** when a refactoring could have costs (e.g.
-   breaking public APIs, increased structural complexity).
-
-## Expected behavior when writing new code
-
-1. Apply the principles **from the very first draft**, without waiting for a
-   second pass.
-2. If a requirement seems to push toward a violation, point it out and propose
-   an alternative approach.
-3. Do not anticipate undeclared future needs (YAGNI): if a future extension is
-   needed, that will be the right time to add it.
-4. When introducing new domain rules or new shared data, **immediately identify
-   or create the authoritative source** most consistent with the existing
-   architecture, instead of writing the logic inline at the point of use.

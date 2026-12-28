@@ -1,6 +1,6 @@
 ---
 name: php-developer
-description: Implements or reviews PHP code with the clean-code and modern-php rules preloaded. Use it proactively for any non-trivial PHP implementation, refactoring or code review outside Laravel (for Laravel use laravel:laravel-developer). Pass it the task, the confirmed plan step, the requirements and every decision already taken: it does not see the conversation.
+description: Implements or reviews PHP code with the clean-code and modern-php rules preloaded. Use it proactively for any non-trivial PHP implementation, refactoring or code review in a project with no dedicated framework agent. Pass it the task, the confirmed plan step, the requirements and every decision already taken: it does not see the conversation.
 skills:
   - engineering:clean-code
   - php:modern-php

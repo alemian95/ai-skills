@@ -8,7 +8,7 @@ General rule: use the tools already configured in the project and their commands
 1. Composer
 2. Style: PHP-CS-Fixer and Pint
 3. Static analysis: PHPStan
-4. Upgrades: Rector
+4. Legacy upgrades: Rector
 5. Tests: PHPUnit and Pest
 6. Debugging and profiling: Xdebug 3
 7. Production: OPcache
@@ -64,20 +64,34 @@ In recent versions the sets are named `@PER-CS3x0`, `@PHP8x4Migration` (the dott
 
 Psalm is a valid alternative; do not use both.
 
-## 4. Upgrades: Rector
+## 4. Legacy upgrades: Rector
 
-Rector applies automatic transformations: PHP version upgrades, adding types, code cleanup, framework and PHPUnit migrations.
+Use Rector when the task is to upgrade or revive legacy code, or when the project already has a `rector.php`. In any other task, change the code by hand and leave Rector out: its diffs go beyond the task.
+
+It covers mechanical changes only, from PHP 5.3 up to the current versions. Architecture, unsafe queries and wrong logic stay manual work.
+
+**Before running it**
+- Rector runs on PHP 7.4+, even when the code targets an older version. `driftingly/rector-laravel`, for migrations between Laravel versions, needs PHP 8.3+. If the project's `php` constraint excludes the version Rector runs on, install it in a separate folder with its own `composer.json` (e.g. `tools/rector`) and launch it from the project root.
+- Running Rector executes project code: `rector.php`, the Composer autoload and any bootstrap file. For code of doubtful origin use an isolated environment.
+- Code without Composer autoload: list its folders in `withAutoloadPaths()`, and its constants or custom autoloaders in `withBootstrapFiles()`.
+- Characterization tests on the current behavior and a PHPStan baseline come first: they are what tells a mechanical change from a regression.
+
+**One level at a time.** A level is the first N rules of a set, from the safest up; a whole set at once gives a diff nobody can review.
 
 ```php
 // rector.php
 return Rector\Config\RectorConfig::configure()
     ->withPaths([__DIR__ . '/src', __DIR__ . '/tests'])
-    ->withPhpSets()                 // reads the php constraint from composer.json
-    ->withPreparedSets(deadCode: true, codeQuality: true, typeDeclarations: true)
-    ->withImportNames(removeUnusedImports: true);
+    ->withPhpLevel(0);              // raise by one at each round
 ```
 
-Procedure for legacy code: characterization tests on current behavior → PHPStan with a baseline → `vendor/bin/rector process --dry-run`, review of the diff → apply in small sets with separate commits → style fixer at the end. For Laravel there is `driftingly/rector-laravel` for migrations between framework versions.
+1. Set the target in the `php` constraint of `composer.json`, one PHP version above the current one: Rector reads it from there. If the constraint is missing, add it, otherwise Rector falls back to the PHP version it runs on.
+2. `vendor/bin/rector process --dry-run`, read the diff, apply, run tests and PHPStan. Each round is a change that can be committed alone.
+3. Raise the level and repeat. When the level covers every rule, replace `withPhpLevel()` with `withPhpSets()`, then move to the next PHP version.
+4. Only once the target version is reached, and if the task asks for it: `withTypeCoverageLevel(0)`, `withDeadCodeLevel(0)`, `withCodeQualityLevel(0)`, raised in the same way. Added types can change behavior: check the callers.
+5. Style fixer at the end.
+
+If the project did not have Rector, propose removing it when the upgrade is done.
 
 ## 5. Tests: PHPUnit and Pest
 

@@ -83,4 +83,4 @@ Constraints and caveats:
 - **8.4**: implicitly nullable parameters (`Foo $x = null` → `?Foo $x = null`); the `E_STRICT` constant; `trigger_error()` with `E_USER_ERROR`; `exit()` is now a real function.
 - **8.5**: backtick operator (use `shell_exec` or better `proc_open` with an array); non-canonical casts `(integer)`, `(boolean)`, `(double)`, `(binary)`; `__sleep`/`__wakeup` in favor of `__serialize`/`__unserialize`.
 
-Rector (`references/tooling.md`) automatically fixes most of these cases.
+When upgrading legacy code, Rector (`references/tooling.md` §4) automatically fixes most of these cases.

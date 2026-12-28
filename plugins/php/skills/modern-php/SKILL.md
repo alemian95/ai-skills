@@ -112,7 +112,7 @@ When you find them in the code you touch, replace them (or flag them in review) 
 3. contracts and design (weak types, global state, service locator, generic exceptions);
 4. outdated constructs (table above).
 
-**Upgrading legacy code** — proceed in verifiable steps: first PHPStan with a baseline and characterization tests, then Rector for mechanical version jumps, then manual fixes. Details in `references/tooling.md`.
+**Upgrading legacy code** — proceed in verifiable steps: first PHPStan with a baseline and characterization tests, then Rector for mechanical version jumps, then manual fixes. Rector is reserved for this case, or for projects that already have a `rector.php`. Details in `references/tooling.md` §4.
 
 ## References
 
